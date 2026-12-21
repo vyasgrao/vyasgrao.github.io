@@ -105,7 +105,23 @@
   .awards { list-style: none; padding: 0; margin: 0; max-width: 840px; }
   .awards li { display: flex; justify-content: space-between; gap: 24px; padding: 13px 8px; border-bottom: 1px solid var(--line); color: #c5cfe0; transition: background .25s, padding-left .3s var(--ease); }
   .awards li:hover { background: var(--panel); padding-left: 18px; }
+  .awards li.has-cert { padding: 0; }
+  .awards li.has-cert:hover { padding-left: 0; }
+  .award-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 13px 8px; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .25s, padding-left .3s var(--ease), color .25s; }
+  .award-btn:hover { background: var(--panel); padding-left: 18px; color: var(--text); }
+  .award-meta { display: inline-flex; align-items: center; gap: 12px; flex: none; }
+  .cert-badge { font: 500 .75rem var(--mono); color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(61,213,243,.28); padding: 2px 9px; border-radius: 6px; white-space: nowrap; transition: background .25s, color .25s; }
+  .award-btn:hover .cert-badge, .award-btn:focus-visible .cert-badge { background: var(--accent); color: var(--bg); }
   .awards .when { color: var(--muted); font: .85rem var(--mono); white-space: nowrap; }
+  .cert-dialog { width: min(92vw, 980px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 0 60px rgba(61,213,243,.18); transform: scale(.96); transition: transform .4s var(--ease); }
+  .lightbox.open .cert-dialog { transform: none; }
+  .cert-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 68px 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel2); }
+  .cert-head h3 { font-size: 1rem; color: var(--text); }
+  .cert-head a { font: 500 .82rem var(--mono); color: var(--accent); white-space: nowrap; }
+  .cert-body { display: grid; place-items: center; background: #0a0f1c; padding: 14px; }
+  .cert-frame { width: 100%; height: min(76vh, 780px); border: 0; border-radius: 6px; background: #fff; display: block; }
+  .cert-img { max-width: 100%; max-height: 76vh; width: auto; height: auto; border-radius: 6px; display: block; object-fit: contain; }
+  .cert-frame[hidden], .cert-img[hidden] { display: none; }
 
   /* ARTWORK */
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
@@ -179,6 +195,8 @@
   @media (max-width: 1040px) {
     .hero { grid-template-columns: 1fr; text-align: center; } .hero .photo { order: -1; max-width: 280px; } .socials { justify-content: center; }
     .awards li { flex-direction: column; gap: 2px; }
+    .award-btn { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .cert-head { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 64px; }
     .burger { display: grid; gap: 5px; cursor: pointer; padding: 10px; }
     .burger span { display: block; width: 24px; height: 2px; background: var(--text); transition: transform .3s, opacity .3s; }
     .nav-toggle:checked ~ .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -275,13 +293,14 @@
     <h3 class="subhead reveal">Selected awards and certificates</h3>
     <ul class="awards reveal">
       <li><span>Ontario Scholar</span><span class="when">Jun. 2026</span></li>
-      <li><span>Certificate of Distinction, Canadian Computing Competition (Senior)</span><span class="when">Mar. 2026</span></li>
-      <li><span>Career Essentials in Generative AI, Microsoft and LinkedIn</span><span class="when">Aug. 2026</span></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/CCC%20Waterloo%20Distinction.PDF" data-type="pdf" data-title="Certificate of Distinction, Canadian Computing Competition (Senior)"><span>Certificate of Distinction, Canadian Computing Competition (Senior)</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">Mar. 2026</span></span></button></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/CertificateOfCompletion_Career%20Essentials%20in%20Generative%20AI%20by%20Microsoft%20and%20LinkedIn.pdf" data-type="pdf" data-title="Career Essentials in Generative AI, Microsoft and LinkedIn"><span>Career Essentials in Generative AI, Microsoft and LinkedIn</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">Aug. 2026</span></span></button></li>
       <li><span>Introduction to Responsible AI, Google Cloud</span><span class="when">Aug. 2026</span></li>
-      <li><span>Foundational C# with Microsoft</span><span class="when">Nov. 2024</span></li>
-      <li><span>1st Place Platinum, Toronto Kiwanis Festival, School Band</span><span class="when">2024</span></li>
-      <li><span>1st Place, Ontario Music Festival Association, School Band</span><span class="when">2024</span></li>
-      <li><span>Kalarangam Award of Excellence, Group Carnatic Singing (twice)</span><span class="when">2020, 2021</span></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/Foundational%20C%23%20with%20Microsoft%20Certification.pdf" data-type="pdf" data-title="Foundational C# with Microsoft"><span>Foundational C# with Microsoft</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">Nov. 2024</span></span></button></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/Kiw%20SWE%202024.jpeg" data-type="image" data-title="1st Place Platinum, Toronto Kiwanis Festival, School Band"><span>1st Place Platinum, Toronto Kiwanis Festival, School Band</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">2024</span></span></button></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/OMFA%202024%20SWE%20Certificate.pdf" data-type="pdf" data-title="1st Place, Ontario Music Festival Association, School Band"><span>1st Place, Ontario Music Festival Association, School Band</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">2024</span></span></button></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/Certificate%20of%20Excellence%202021%20Kalarangam.PDF" data-type="pdf" data-title="Kalarangam Award of Excellence, Group Carnatic Singing (Finalist, 2021)"><span>Kalarangam Award of Excellence, Group Carnatic Singing (Finalist)</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">Oct. 2021</span></span></button></li>
+      <li class="has-cert"><button type="button" class="award-btn" data-cert="Certificates/Certificate%20of%20Excellence%202020%20Kalarangam.PDF" data-type="pdf" data-title="Kalarangam Award of Excellence, Group Carnatic Singing (2020)"><span>Kalarangam Award of Excellence, Group Carnatic Singing</span><span class="award-meta"><span class="cert-badge">View certificate</span><span class="when">Feb. 2020</span></span></button></li>
     </ul>
   </div>
 </section>
@@ -435,6 +454,20 @@
   <button class="lb-btn lb-prev" aria-label="Previous painting">&lsaquo;</button>
   <button class="lb-btn lb-next" aria-label="Next painting">&rsaquo;</button>
   <figure><img id="lb-img" alt=""><figcaption id="lb-cap"></figcaption></figure>
+</div>
+
+<div class="lightbox" id="cert-modal" role="dialog" aria-modal="true" aria-labelledby="cert-title">
+  <button class="lb-btn lb-close" id="cert-close" type="button" aria-label="Close certificate">&times;</button>
+  <div class="cert-dialog">
+    <div class="cert-head">
+      <h3 id="cert-title"></h3>
+      <a id="cert-open" href="#" target="_blank" rel="noopener">Open in new tab</a>
+    </div>
+    <div class="cert-body">
+      <iframe class="cert-frame" id="cert-frame" title="Certificate viewer" hidden></iframe>
+      <img class="cert-img" id="cert-img" alt="" hidden>
+    </div>
+  </div>
 </div>
 
 <script>/**
@@ -5281,6 +5314,37 @@
   document.addEventListener('keydown', function (e) {
     if (!lb.classList.contains('open')) return;
     if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1);
+  });
+
+  /* certificate popup modal */
+  var certModal = $('#cert-modal'), certTitle = $('#cert-title'), certOpen = $('#cert-open');
+  var certFrame = $('#cert-frame'), certImg = $('#cert-img'), certClose = $('#cert-close'), lastCertFocus;
+  function openCert(btn) {
+    var src = btn.getAttribute('data-cert'), type = btn.getAttribute('data-type'), title = btn.getAttribute('data-title');
+    lastCertFocus = document.activeElement;
+    certTitle.textContent = title;
+    certOpen.href = src;
+    if (type === 'image') {
+      certFrame.hidden = true; certFrame.removeAttribute('src');
+      certImg.src = src; certImg.alt = title; certImg.hidden = false;
+    } else {
+      certImg.hidden = true; certImg.removeAttribute('src');
+      certFrame.title = title; certFrame.src = src + '#view=FitH'; certFrame.hidden = false;
+    }
+    certModal.classList.add('open');
+    certClose.focus();
+  }
+  function closeCert() {
+    certModal.classList.remove('open');
+    certFrame.removeAttribute('src'); certFrame.hidden = true;
+    certImg.removeAttribute('src'); certImg.hidden = true;
+    if (lastCertFocus) lastCertFocus.focus();
+  }
+  $$('.award-btn').forEach(function (btn) { btn.addEventListener('click', function () { openCert(btn); }); });
+  certClose.addEventListener('click', closeCert);
+  certModal.addEventListener('click', function (e) { if (e.target === certModal) closeCert(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && certModal.classList.contains('open')) closeCert();
   });
 })();
 </script>
