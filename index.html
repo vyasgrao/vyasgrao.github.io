@@ -189,6 +189,14 @@
   .pages { display: grid; gap: 20px; max-width: 880px; margin: 36px auto 0; }
   .hint-note { margin: 0; color: var(--muted); font: .85rem var(--mono); text-align: center; }
   .pages canvas, .pages img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); }
+  .pdf-page { position: relative; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); overflow: hidden; }
+  .pdf-page canvas { border: 0; border-radius: 0; box-shadow: none; }
+  .textLayer { position: absolute; inset: 0; overflow: hidden; line-height: 1.0; text-size-adjust: none; -webkit-text-size-adjust: none; user-select: text; -webkit-user-select: text; z-index: 1; }
+  .textLayer span, .textLayer br { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+  .textLayer ::selection { background: rgba(61, 213, 243, .32); color: transparent; }
+  .pdf-links { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .pdf-link { position: absolute; pointer-events: auto; display: block; border-radius: 3px; transition: background .15s; }
+  .pdf-link:hover { background: rgba(61, 213, 243, .16); }
   .pages .resume-pdf { width: 100%; height: clamp(560px, 85vh, 1100px); display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); }
   .pages .resume-pdf[hidden], #resume-status[hidden] { display: none; }
 
@@ -5345,28 +5353,63 @@
     });
     return pdfJsPromise;
   }
-  function renderResume() {
-    if (rLoaded) return;
+  function renderResume(force) {
+    if (rLoaded && !force) return;
     rLoaded = true;
     rStatus.hidden = false;
+    $$('.pdf-page', rPages).forEach(function (el) { el.remove(); });
     loadPdfJs().then(function (pdfjs) {
       return pdfjs.getDocument('resume/Resume.pdf').promise;
     }).then(function (pdf) {
       var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      var targetW = Math.min(880, Math.max(320, rPages.clientWidth || 880));
+      var targetW = Math.min(880, Math.max(280, rPages.clientWidth || 880));
+      rPages._lastW = targetW;
       var chain = Promise.resolve();
       for (var p = 1; p <= pdf.numPages; p++) {
         (function (pageNum) {
           chain = chain.then(function () {
             return pdf.getPage(pageNum).then(function (page) {
               var baseVp = page.getViewport({ scale: 1 });
-              var vp = page.getViewport({ scale: (targetW / baseVp.width) * dpr });
+              var displayScale = targetW / baseVp.width;
+              var displayVp = page.getViewport({ scale: displayScale });
+              var vp = page.getViewport({ scale: displayScale * dpr });
+              var wrap = document.createElement('div');
+              wrap.className = 'pdf-page';
+              wrap.style.setProperty('--scale-factor', displayScale);
               var canvas = document.createElement('canvas');
               canvas.width = Math.round(vp.width);
               canvas.height = Math.round(vp.height);
               canvas.setAttribute('aria-label', 'Resume of Vyas G Rao, page ' + pageNum + ' of ' + pdf.numPages);
-              rPages.appendChild(canvas);
-              return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              var textLayer = document.createElement('div');
+              textLayer.className = 'textLayer';
+              var linkLayer = document.createElement('div');
+              linkLayer.className = 'pdf-links';
+              wrap.appendChild(canvas);
+              wrap.appendChild(textLayer);
+              wrap.appendChild(linkLayer);
+              rPages.appendChild(wrap);
+              var renderTask = page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              var textTask = page.getTextContent().then(function (tc) {
+                return pdfjsLib.renderTextLayer({ textContentSource: tc, container: textLayer, viewport: displayVp, textDivs: [] }).promise;
+              });
+              var linkTask = page.getAnnotations().then(function (anns) {
+                anns.forEach(function (ann) {
+                  if (ann.subtype !== 'Link' || !ann.url) return;
+                  var rect = pdfjsLib.Util.normalizeRect(displayVp.convertToViewportRectangle(ann.rect));
+                  var a = document.createElement('a');
+                  a.className = 'pdf-link';
+                  a.href = ann.url;
+                  a.target = '_blank';
+                  a.rel = 'noopener noreferrer';
+                  a.style.left = (rect[0] / displayVp.width * 100) + '%';
+                  a.style.top = (rect[1] / displayVp.height * 100) + '%';
+                  a.style.width = ((rect[2] - rect[0]) / displayVp.width * 100) + '%';
+                  a.style.height = ((rect[3] - rect[1]) / displayVp.height * 100) + '%';
+                  a.setAttribute('aria-label', ann.url);
+                  linkLayer.appendChild(a);
+                });
+              });
+              return Promise.all([renderTask, textTask, linkTask]);
             });
           });
         })(p);
@@ -5382,6 +5425,15 @@
       }
     });
   }
+  var rResizeTimer;
+  window.addEventListener('resize', function () {
+    if (!rLoaded || !rp.classList.contains('open')) return;
+    clearTimeout(rResizeTimer);
+    rResizeTimer = setTimeout(function () {
+      var w = Math.min(880, Math.max(280, rPages.clientWidth || 880));
+      if (Math.abs(w - (rPages._lastW || 0)) > 10) renderResume(true);
+    }, 200);
+  });
   rt.addEventListener('click', function () {
     var open = !rp.classList.contains('open');
     if (open) renderResume();
