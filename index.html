@@ -124,11 +124,18 @@
   .cert-frame[hidden], .cert-img[hidden] { display: none; }
 
   /* ARTWORK */
+  .art-filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
+  .art-filter { background: var(--panel2); color: var(--muted); border: 1px solid var(--line); padding: 8px 16px; border-radius: 999px; font: 500 .85rem var(--mono); cursor: pointer; transition: border-color .25s, color .25s, background .25s, box-shadow .25s; }
+  .art-filter:hover { border-color: var(--accent); color: var(--accent); }
+  .art-filter.active { background: var(--accent); border-color: var(--accent); color: var(--bg); box-shadow: 0 0 18px var(--accent-dim); }
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
-  .art { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); cursor: zoom-in; aspect-ratio: 4/3; }
+  .art { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); cursor: zoom-in; aspect-ratio: 4/3; transition: border-color .3s; }
+  .art:hover { border-color: rgba(61,213,243,.55); }
   .art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease), filter .4s; }
+  .art-tag { position: absolute; top: 12px; left: 12px; z-index: 1; font: 500 .72rem var(--mono); font-style: normal; letter-spacing: .03em; color: var(--text); background: rgba(7,11,20,.78); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(6px); padding: 3px 9px; border-radius: 999px; pointer-events: none; }
   .art span { position: absolute; left: 0; right: 0; bottom: 0; padding: 36px 16px 14px; text-align: left; color: var(--text); font: 500 .9rem var(--mono); background: linear-gradient(transparent, rgba(7,11,20,.92)); transform: translateY(100%); transition: transform .4s var(--ease); }
   .art:hover img { transform: scale(1.07); } .art:hover span, .art:focus-visible span { transform: none; }
+  .more-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(4,7,13,.94); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
   .lightbox.open { opacity: 1; visibility: visible; }
   .lightbox figure { margin: 0; max-width: 92vw; text-align: center; }
@@ -181,8 +188,9 @@
   .resume-panel.open .resume-inner { visibility: visible; transition-delay: 0s; }
   .pages { display: grid; gap: 20px; max-width: 880px; margin: 36px auto 0; }
   .hint-note { margin: 0; color: var(--muted); font: .85rem var(--mono); text-align: center; }
-  .pages img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); }
+  .pages canvas, .pages img { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); }
   .pages .resume-pdf { width: 100%; height: clamp(560px, 85vh, 1100px); display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 0 40px rgba(61,213,243,.08); }
+  .pages .resume-pdf[hidden], #resume-status[hidden] { display: none; }
 
   /* BUTTON / CONTACT */
   .btn { display: inline-block; background: var(--accent); color: var(--bg); padding: 14px 28px; border-radius: 10px; text-decoration: none; font: 700 1rem var(--head); transition: transform .3s var(--ease), box-shadow .3s; }
@@ -400,19 +408,44 @@
 <section id="artwork" class="alt">
   <div class="wrap">
     <h2 class="reveal">Artwork</h2>
-    <p class="lead reveal">Seven years of sketching and painting at Artclass4you in Markham (2019 to 2025): 9 scenic oil paintings and 25+ sketches. Select a painting to view it larger.</p>
-    <div class="gallery">
-      <button class="art reveal" aria-label="View Sita and Rama"><img src="images/9.jpg" alt="Sita and Rama" loading="lazy"><span>Sita and Rama</span></button>
-      <button class="art reveal" aria-label="View Winter Village Bridge"><img src="images/8.jpg" alt="Winter Village Bridge" loading="lazy"><span>Winter Village Bridge</span></button>
-      <button class="art reveal" aria-label="View Windswept Shoreline"><img src="images/7.jpg" alt="Windswept Shoreline" loading="lazy"><span>Windswept Shoreline</span></button>
-      <button class="art reveal" aria-label="View Riverside Village Reflections"><img src="images/6.jpg" alt="Riverside Village Reflections" loading="lazy"><span>Riverside Village Reflections</span></button>
-      <button class="art reveal" aria-label="View Coastal Meadow Path"><img src="images/5.jpg" alt="Coastal Meadow Path" loading="lazy"><span>Coastal Meadow Path</span></button>
-      <button class="art reveal" aria-label="View Autumn Trees"><img src="images/4.jpg" alt="Autumn Trees" loading="lazy"><span>Autumn Trees</span></button>
-      <button class="art reveal" hidden aria-label="View Autumn River with Distant Town"><img src="images/3.jpg" alt="Autumn River with Distant Town" loading="lazy"><span>Autumn River with Distant Town</span></button>
-      <button class="art reveal" hidden aria-label="View Mountain Lake at Dusk"><img src="images/2.jpg" alt="Mountain Lake at Dusk" loading="lazy"><span>Mountain Lake at Dusk</span></button>
-      <button class="art reveal" hidden aria-label="View Autumn Forest Path"><img src="images/1.jpg" alt="Autumn Forest Path" loading="lazy"><span>Autumn Forest Path</span></button>
+    <p class="lead reveal">Seven years of sketching and painting at Artclass4you in Markham (2019 to 2025): 9 scenic oil paintings and 20+ pencil and charcoal sketches. Select any piece to view it larger.</p>
+    <div class="art-filters reveal" role="group" aria-label="Filter artwork by medium">
+      <button class="art-filter active" type="button" data-filter="all" aria-pressed="true">All (29)</button>
+      <button class="art-filter" type="button" data-filter="oil" aria-pressed="false">Oil Paintings (9)</button>
+      <button class="art-filter" type="button" data-filter="sketch" aria-pressed="false">Sketches (20)</button>
     </div>
-    <div class="more" id="more-wrap"><p id="count"></p><button class="btn-ghost" id="more" type="button">Load more</button></div>
+    <div class="gallery">
+      <button class="art reveal" data-cat="oil" aria-label="View Sita and Rama"><em class="art-tag">Oil</em><img src="images/9.jpg" alt="Sita and Rama" loading="lazy"><span>Sita and Rama</span></button>
+      <button class="art reveal" data-cat="oil" aria-label="View Winter Village Bridge"><em class="art-tag">Oil</em><img src="images/8.jpg" alt="Winter Village Bridge" loading="lazy"><span>Winter Village Bridge</span></button>
+      <button class="art reveal" data-cat="oil" aria-label="View Windswept Shoreline"><em class="art-tag">Oil</em><img src="images/7.jpg" alt="Windswept Shoreline" loading="lazy"><span>Windswept Shoreline</span></button>
+      <button class="art reveal" data-cat="oil" aria-label="View Riverside Village Reflections"><em class="art-tag">Oil</em><img src="images/6.jpg" alt="Riverside Village Reflections" loading="lazy"><span>Riverside Village Reflections</span></button>
+      <button class="art reveal" data-cat="oil" aria-label="View Coastal Meadow Path"><em class="art-tag">Oil</em><img src="images/5.jpg" alt="Coastal Meadow Path" loading="lazy"><span>Coastal Meadow Path</span></button>
+      <button class="art reveal" data-cat="oil" aria-label="View Autumn Trees"><em class="art-tag">Oil</em><img src="images/4.jpg" alt="Autumn Trees" loading="lazy"><span>Autumn Trees</span></button>
+      <button class="art reveal" hidden data-cat="oil" aria-label="View Autumn River with Distant Town"><em class="art-tag">Oil</em><img src="images/3.jpg" alt="Autumn River with Distant Town" loading="lazy"><span>Autumn River with Distant Town</span></button>
+      <button class="art reveal" hidden data-cat="oil" aria-label="View Mountain Lake at Dusk"><em class="art-tag">Oil</em><img src="images/2.jpg" alt="Mountain Lake at Dusk" loading="lazy"><span>Mountain Lake at Dusk</span></button>
+      <button class="art reveal" hidden data-cat="oil" aria-label="View Autumn Forest Path"><em class="art-tag">Oil</em><img src="images/1.jpg" alt="Autumn Forest Path" loading="lazy"><span>Autumn Forest Path</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Violin and Bow"><em class="art-tag">Sketch</em><img src="images/sketch_20.png" alt="Violin and Bow" loading="lazy"><span>Violin and Bow</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Wine Glass and Apples Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_19.png" alt="Wine Glass and Apples Still Life" loading="lazy"><span>Wine Glass and Apples Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Stone Bridge and Trees"><em class="art-tag">Sketch</em><img src="images/sketch_18.png" alt="Stone Bridge and Trees" loading="lazy"><span>Stone Bridge and Trees</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Pitchers and Vases Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_17.png" alt="Pitchers and Vases Still Life" loading="lazy"><span>Pitchers and Vases Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Eiffel Tower Park View"><em class="art-tag">Sketch</em><img src="images/sketch_16.png" alt="Eiffel Tower Park View" loading="lazy"><span>Eiffel Tower Park View</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Bottle, Kettle, and Fruit Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_15.png" alt="Bottle, Kettle, and Fruit Still Life" loading="lazy"><span>Bottle, Kettle, and Fruit Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Young Man Portrait"><em class="art-tag">Sketch</em><img src="images/sketch_14.png" alt="Young Man Portrait" loading="lazy"><span>Young Man Portrait</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Geometric Solids Value Study"><em class="art-tag">Sketch</em><img src="images/sketch_13.png" alt="Geometric Solids Value Study" loading="lazy"><span>Geometric Solids Value Study</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Teapot and Bowls Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_12.png" alt="Teapot and Bowls Still Life" loading="lazy"><span>Teapot and Bowls Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Ceramic Vase Study"><em class="art-tag">Sketch</em><img src="images/sketch_11.png" alt="Ceramic Vase Study" loading="lazy"><span>Ceramic Vase Study</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Portrait with Glasses"><em class="art-tag">Sketch</em><img src="images/sketch_10.png" alt="Portrait with Glasses" loading="lazy"><span>Portrait with Glasses</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Bob-Cut Portrait"><em class="art-tag">Sketch</em><img src="images/sketch_09.png" alt="Bob-Cut Portrait" loading="lazy"><span>Bob-Cut Portrait</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Eiffel Tower with Visitors"><em class="art-tag">Sketch</em><img src="images/sketch_08.png" alt="Eiffel Tower with Visitors" loading="lazy"><span>Eiffel Tower with Visitors</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Tree by a Stone Wall"><em class="art-tag">Sketch</em><img src="images/sketch_07.png" alt="Tree by a Stone Wall" loading="lazy"><span>Tree by a Stone Wall</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Wolf Portrait"><em class="art-tag">Sketch</em><img src="images/sketch_06.png" alt="Wolf Portrait" loading="lazy"><span>Wolf Portrait</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Woodland Path"><em class="art-tag">Sketch</em><img src="images/sketch_05.png" alt="Woodland Path" loading="lazy"><span>Woodland Path</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Pitcher and Mug Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_04.png" alt="Pitcher and Mug Still Life" loading="lazy"><span>Pitcher and Mug Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Fruit Bowl and Glass Still Life"><em class="art-tag">Sketch</em><img src="images/sketch_03.png" alt="Fruit Bowl and Glass Still Life" loading="lazy"><span>Fruit Bowl and Glass Still Life</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Birch Trunks"><em class="art-tag">Sketch</em><img src="images/sketch_02.png" alt="Birch Trunks" loading="lazy"><span>Birch Trunks</span></button>
+      <button class="art reveal" hidden data-cat="sketch" aria-label="View Seated Fox (Line Study)"><em class="art-tag">Sketch</em><img src="images/sketch_01.png" alt="Seated Fox (Line Study)" loading="lazy"><span>Seated Fox (Line Study)</span></button>
+    </div>
+    <div class="more" id="more-wrap"><p id="count"></p><div class="more-btns"><button class="btn-ghost" id="more" type="button">Load more</button><button class="btn-ghost" id="more-all" type="button">Show all</button></div></div>
   </div>
 </section>
 
@@ -424,9 +457,10 @@
       <button class="btn" id="resume-toggle" type="button" aria-expanded="false" aria-controls="resume-panel">View resume here</button>
       <a class="btn-ghost" href="resume/Resume.pdf" download="Vyas_G_Rao_Resume.pdf">Download PDF</a>
     </div>
-    <div class="resume-panel" id="resume-panel"><div class="resume-inner"><div class="pages">
+    <div class="resume-panel" id="resume-panel"><div class="resume-inner"><div class="pages" id="resume-pages">
       <p class="hint-note"><a href="resume/Resume.pdf" target="_blank" rel="noopener">Open PDF in a new tab</a></p>
-      <iframe class="resume-pdf" id="resume-pdf" data-src="resume/Resume.pdf#view=FitH" title="Resume of Vyas G Rao" loading="lazy"></iframe>
+      <p class="hint-note" id="resume-status" hidden>Loading resume...</p>
+      <iframe class="resume-pdf" id="resume-pdf" data-src="resume/Resume.pdf#view=FitH" title="Resume of Vyas G Rao" loading="lazy" hidden></iframe>
     </div></div></div>
   </div>
 </section>
@@ -5222,14 +5256,23 @@
   size(); draw(); window.addEventListener('resize', function () { size(); if (reduce) draw(); });
 
   /* lightbox */
-  var arts = $$('.art'), lb = $('#lb'), lbImg = $('#lb-img'), lbCap = $('#lb-cap'), cur = 0, lastFocus;
-  function show(n) {
-    cur = (n + arts.length) % arts.length; var im = $('img', arts[cur]);
-    lbImg.src = im.src; lbImg.alt = im.alt; lbCap.textContent = im.alt + '  (' + (cur + 1) + ' / ' + arts.length + ')';
+  var arts = $$('.art'), lb = $('#lb'), lbImg = $('#lb-img'), lbCap = $('#lb-cap'), cur = 0, lastFocus, curFilter = 'all', shownLimit = 6;
+  function activeArts() {
+    return arts.filter(function (a) { return curFilter === 'all' || a.getAttribute('data-cat') === curFilter; });
   }
-  function open(n) { lastFocus = document.activeElement; show(n); lb.classList.add('open'); $('.lb-close').focus(); }
+  function show(n) {
+    var list = activeArts(); if (!list.length) return;
+    cur = (n + list.length) % list.length;
+    var item = list[cur], im = $('img', item), kind = item.getAttribute('data-cat') === 'sketch' ? 'Sketch' : 'Oil Painting';
+    lbImg.src = im.src; lbImg.alt = im.alt;
+    lbCap.textContent = im.alt + '  ·  ' + kind + '  (' + (cur + 1) + ' / ' + list.length + ')';
+  }
+  function open(el) {
+    var list = activeArts(), idx = list.indexOf(el);
+    lastFocus = document.activeElement; show(idx < 0 ? 0 : idx); lb.classList.add('open'); $('.lb-close').focus();
+  }
   function close() { lb.classList.remove('open'); if (lastFocus) lastFocus.focus(); }
-  arts.forEach(function (a, i) { a.addEventListener('click', function () { open(i); }); });
+  arts.forEach(function (a) { a.addEventListener('click', function () { open(a); }); });
   /* 3D model sections */
   var models = $$('.model');
   function initViewer(host) {
@@ -5285,24 +5328,100 @@
 
   /* resume panel */
   var rt = $('#resume-toggle'), rp = $('#resume-panel'), rpdf = $('#resume-pdf');
+  var rPages = $('#resume-pages'), rStatus = $('#resume-status'), rLoaded = false, pdfJsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () {
+        if (!window.pdfjsLib) return reject(new Error('PDF.js unavailable'));
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        resolve(window.pdfjsLib);
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+  function renderResume() {
+    if (rLoaded) return;
+    rLoaded = true;
+    rStatus.hidden = false;
+    loadPdfJs().then(function (pdfjs) {
+      return pdfjs.getDocument('resume/Resume.pdf').promise;
+    }).then(function (pdf) {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      var targetW = Math.min(880, Math.max(320, rPages.clientWidth || 880));
+      var chain = Promise.resolve();
+      for (var p = 1; p <= pdf.numPages; p++) {
+        (function (pageNum) {
+          chain = chain.then(function () {
+            return pdf.getPage(pageNum).then(function (page) {
+              var baseVp = page.getViewport({ scale: 1 });
+              var vp = page.getViewport({ scale: (targetW / baseVp.width) * dpr });
+              var canvas = document.createElement('canvas');
+              canvas.width = Math.round(vp.width);
+              canvas.height = Math.round(vp.height);
+              canvas.setAttribute('aria-label', 'Resume of Vyas G Rao, page ' + pageNum + ' of ' + pdf.numPages);
+              rPages.appendChild(canvas);
+              return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            });
+          });
+        })(p);
+      }
+      return chain;
+    }).then(function () {
+      rStatus.hidden = true;
+    }).catch(function () {
+      rStatus.hidden = true;
+      if (rpdf) {
+        if (!rpdf.getAttribute('src')) rpdf.setAttribute('src', rpdf.getAttribute('data-src'));
+        rpdf.hidden = false;
+      }
+    });
+  }
   rt.addEventListener('click', function () {
     var open = !rp.classList.contains('open');
-    if (open && rpdf && !rpdf.getAttribute('src')) rpdf.setAttribute('src', rpdf.getAttribute('data-src'));
+    if (open) renderResume();
     rp.classList.toggle('open', open); rt.setAttribute('aria-expanded', open);
     rt.textContent = open ? 'Hide resume' : 'View resume here';
   });
 
-  var STEP = 6, moreBtn = $('#more'), cnt = $('#count');
-  function hiddenArts() { return arts.filter(function (a) { return a.hidden; }); }
-  function updateMore() {
-    cnt.textContent = 'Showing ' + (arts.length - hiddenArts().length) + ' of ' + arts.length;
-    if (!hiddenArts().length) $('#more-wrap').hidden = true;
+  var STEP = 6, moreBtn = $('#more'), moreAllBtn = $('#more-all'), cnt = $('#count'), filterBtns = $$('.art-filter');
+  function renderGallery() {
+    var list = activeArts(), shown = 0;
+    arts.forEach(function (a) {
+      var match = curFilter === 'all' || a.getAttribute('data-cat') === curFilter;
+      if (match && shown < shownLimit) {
+        var wasHidden = a.hidden;
+        a.hidden = false;
+        if (wasHidden) { a.style.setProperty('--d', ((shown % STEP) * .05) + 's'); requestAnimationFrame(function () { a.classList.add('in'); }); }
+        else { a.classList.add('in'); }
+        shown++;
+      } else {
+        a.hidden = true;
+      }
+    });
+    cnt.textContent = 'Showing ' + shown + ' of ' + list.length;
+    $('#more-wrap').hidden = shown >= list.length;
   }
-  moreBtn.addEventListener('click', function () {
-    hiddenArts().slice(0, STEP).forEach(function (a, i) { a.hidden = false; a.style.setProperty('--d', (i * .08) + 's'); requestAnimationFrame(function () { a.classList.add('in'); }); });
-    updateMore();
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      curFilter = btn.getAttribute('data-filter');
+      shownLimit = STEP;
+      filterBtns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+      });
+      renderGallery();
+    });
   });
-  updateMore();
+  moreBtn.addEventListener('click', function () { shownLimit += STEP; renderGallery(); });
+  moreAllBtn.addEventListener('click', function () { shownLimit = activeArts().length; renderGallery(); });
+  renderGallery();
   $('.lb-close').onclick = close; $('.lb-prev').onclick = function () { show(cur - 1); }; $('.lb-next').onclick = function () { show(cur + 1); };
   lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
   var tx = null;
